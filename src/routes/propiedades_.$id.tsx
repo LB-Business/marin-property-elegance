@@ -1,3 +1,4 @@
+import { PropertySheetActions } from "@/components/PropertySheetActions";
 import { ImageViewer } from "@/components/ImageViewer";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -596,6 +597,10 @@ function PropertyDetailPage() {
 
               </div>
 
+              <PropertySheetActions key={id} property={property} images={images}
+                location={location} price={formatPrice(property.price, property.currency)}
+                expenses={formatPrice(property.expenses, "ARS")}
+                operation={formatOperation(property.operationType)} kind={formatPropertyType(property.propertyType)} />
             </aside>
 
           </motion.div>
