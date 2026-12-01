@@ -23,7 +23,7 @@ export function PropertySheetActions(data: SheetData) {
     setMessage("");
     try {
       const { downloadPropertySheet } = await import("@/lib/propertySheetPdf");
-      const missing = await downloadPropertySheet(data, link);
+      const missing = await downloadPropertySheet(data);
       setMessage(missing ? "PDF generado. Algunas fotos solo están disponibles en la ficha web." : "PDF generado.");
     } catch {
       setMessage("No se pudo generar el PDF. Intentá nuevamente.");
