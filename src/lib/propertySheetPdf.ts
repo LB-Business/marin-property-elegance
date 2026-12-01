@@ -1,3 +1,4 @@
+import { propertyMap } from "./propertyMap";
 import pdfMake from "pdfmake/build/pdfmake";
 import fonts from "pdfmake/build/vfs_fonts";
 import type { Content, TDocumentDefinitions } from "pdfmake/interfaces";
@@ -66,7 +67,9 @@ export async function downloadPropertySheet(data: SheetData) {
   ].filter(([enabled]) => enabled).map(([, label]) => label).join(" · ");
   const date = new Date().toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
   const selected = images.slice(0, 5);
-  const photos = await Promise.all(selected.map(image => photo(image.url)));
+  const [photos, map] = await Promise.all([
+    Promise.all(selected.map(image => photo(image.url))), propertyMap(property.address),
+  ]);
   const available = photos.filter((value): value is string => value !== null);
   const content: Content[] = [
     { text: operation.toUpperCase() + "   /   " + kind.toUpperCase(), characterSpacing: 1, fontSize: 9 },
@@ -88,6 +91,14 @@ export async function downloadPropertySheet(data: SheetData) {
     for (let i = 1; i < available.length; i += 2) {
       content.push({ columns: available.slice(i, i + 2).map(image => ({ image, fit: [245, 230] })), columnGap: 12, margin: [0, 0, 0, 12] });
     }
+  }
+  if (map) {
+    const section: Content[] = [{ text: "Ubicación", bold: true, fontSize: 17, margin: [0, 0, 0, 6] }];
+    if (map.image) section.push({ image: map.image, width: 507 });
+    section.push({ text: neutralText(map.label), bold: true, margin: [0, 6, 0, 0] });
+    if (map.image) section.push({ text: "© Colaboradores de OpenStreetMap · openstreetmap.org/copyright",
+      fontSize: 8, color: "#566475", margin: [0, 3, 0, 0] });
+    content.push({ unbreakable: true, margin: [0, 16, 0, 0], stack: section });
   }
   const doc: TDocumentDefinitions = {
     info: { title: "Ficha de propiedad" },
